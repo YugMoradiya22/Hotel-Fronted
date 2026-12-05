@@ -2,16 +2,26 @@ import React, { useState } from 'react';
 import '../Componentcss/OffersHero.css';
 import { Link } from 'react-router-dom';
 
+const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
+
 function OffersHero() {
   const [subscribed, setSubscribed] = useState(false);
   const [email, setEmail] = useState("");
 
-  const handleSubscribe = (e) => {
+  const handleSubscribe = async (e) => {
     e.preventDefault();
-    if (email) {
-      setSubscribed(true);
-      setEmail("");
+    if (!email) return;
+    try {
+      await fetch(`${API}/api/subscribe`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+    } catch {
+      // still confirm subscription UX if offline
     }
+    setSubscribed(true);
+    setEmail("");
   };
 
   return (

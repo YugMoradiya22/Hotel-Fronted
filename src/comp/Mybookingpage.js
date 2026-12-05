@@ -44,19 +44,57 @@ export default function Mybooking() {
   const [bookings, setBookings] = useState([]);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem("user_bookings");
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setBookings([...parsed, ...DEFAULT_SAMPLE_BOOKINGS]);
-          return;
+    async function loadBookings() {
+      let localParsed = [];
+      try {
+        const stored = localStorage.getItem("user_bookings");
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) localParsed = parsed;
         }
+      } catch {
+        localParsed = [];
       }
-      setBookings(DEFAULT_SAMPLE_BOOKINGS);
-    } catch {
-      setBookings(DEFAULT_SAMPLE_BOOKINGS);
+
+      let dbBookings = [];
+      try {
+        const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
+        const user = JSON.parse(localStorage.getItem("user") || "null");
+        const res = await fetch(`${API_URL}/api/bookings`).catch(() => null);
+        if (res && res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.bookings)) {
+            const filtered = user?.email
+              ? data.bookings.filter(b => b.guestEmail?.toLowerCase() === user.email.toLowerCase())
+              : [];
+            dbBookings = filtered.map(b => ({
+              id: b._id,
+              bookingId: b.bookingId || b._id,
+              hotelName: "RoyalPark Hotel & Resort",
+              roomTitle: b.roomTitle,
+              location: "Marine Bay, Mumbai",
+              image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=600&auto=format&fit=crop",
+              checkIn: b.checkIn ? new Date(b.checkIn).toISOString().split("T")[0] : "",
+              checkOut: b.checkOut ? new Date(b.checkOut).toISOString().split("T")[0] : "",
+              guests: b.guests || "2 Guests, 1 Room",
+              price: b.totalAmount ? `$${Number(b.totalAmount).toLocaleString()}` : (b.price || "$499"),
+              status: b.bookingStatus || "Confirmed",
+              type: b.bookingStatus === "Cancelled" ? "cancelled" : "upcoming",
+              guestName: `${b.firstName || "Guest"} ${b.lastName || ""}`.trim()
+            }));
+          }
+        }
+      } catch {
+        // ignore network errors and rely on localStorage
+      }
+
+      const dbIds = new Set(dbBookings.map(b => b.bookingId));
+      const uniqueLocal = localParsed.filter(b => !dbIds.has(b.bookingId));
+      const combined = [...dbBookings, ...uniqueLocal];
+      setBookings(combined.length > 0 ? [...combined, ...DEFAULT_SAMPLE_BOOKINGS] : DEFAULT_SAMPLE_BOOKINGS);
     }
+
+    loadBookings();
   }, []);
 
   const getCancellationStatus = (booking) => {

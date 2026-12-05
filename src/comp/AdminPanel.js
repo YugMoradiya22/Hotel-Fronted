@@ -109,15 +109,20 @@ export default function AdminPanel() {
         dbBookings = data.bookings || [];
       }
 
-      // Merge with localStorage user_bookings for demonstration
+      // Merge with localStorage user_bookings without duplicating DB bookings
       const localBookings = JSON.parse(localStorage.getItem("user_bookings") || "[]");
+      const dbIds = new Set(dbBookings.flatMap(b => [b._id?.toString(), b.bookingId].filter(Boolean)));
+      const uniqueLocal = localBookings.filter(
+        b => !dbIds.has(b._id?.toString()) && !dbIds.has(b.bookingId)
+      );
       const combinedBookings = [
-        ...localBookings.map((b, idx) => ({
-          _id: b.id || `local-${idx}`,
+        ...uniqueLocal.map((b, idx) => ({
+          _id: b._id || b.id || `local-${idx}`,
+          bookingId: b.bookingId,
           firstName: b.guestName?.split(" ")[0] || "Guest",
-          lastName: b.guestName?.split(" ")[1] || "",
+          lastName: b.guestName?.split(" ").slice(1).join(" ") || "",
           roomTitle: b.roomTitle || "Imperial Royal Suite",
-          totalAmount: b.totalPrice || 1200,
+          totalAmount: b.totalAmount || b.totalPrice || 1200,
           checkIn: b.checkIn,
           checkOut: b.checkOut,
           bookingStatus: b.status || "Confirmed",
@@ -199,10 +204,11 @@ export default function AdminPanel() {
 
   // Update Booking Status
   const handleUpdateBookingStatus = async (bookingId, newStatus) => {
-    // If local
-    if (bookingId.toString().startsWith("local-") || bookingId.toString().startsWith("BK-")) {
+    const targetBooking = bookings.find(b => b._id === bookingId);
+    // If local-only booking (not in MongoDB)
+    if (targetBooking?.isLocal || bookingId.toString().startsWith("local-") || bookingId.toString().startsWith("BK-")) {
       const local = JSON.parse(localStorage.getItem("user_bookings") || "[]");
-      const updated = local.map(b => (b.id === bookingId ? { ...b, status: newStatus } : b));
+      const updated = local.map(b => ((b._id || b.id) === bookingId ? { ...b, status: newStatus } : b));
       localStorage.setItem("user_bookings", JSON.stringify(updated));
       setBookings(prev => prev.map(b => b._id === bookingId ? { ...b, bookingStatus: newStatus } : b));
       showToast(`Booking marked as ${newStatus}`);

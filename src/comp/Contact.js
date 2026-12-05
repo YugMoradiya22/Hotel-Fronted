@@ -3,6 +3,8 @@ import Header2 from './Header2';
 import Footer from './footer';
 import '../Componentcss/Contact.css';
 
+const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
+
 function Contact() {
   const [formData, setFormData] = useState({
     name: '',
@@ -11,15 +13,35 @@ function Contact() {
     message: ''
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
+  const [sending, setSending] = useState(false);
 
   const handleChange = (e) => {
     setFormData({...formData, [e.target.name]: e.target.value});
+    setSubmitError(null);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
-    setFormData({ name: '', email: '', subject: '', message: '' });
+    setSending(true);
+    setSubmitError(null);
+    try {
+      const res = await fetch(`${API}/api/contact`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to send message");
+      }
+      setSubmitted(true);
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    } catch (err) {
+      setSubmitError(err.message || "Could not send message. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -54,6 +76,13 @@ function Contact() {
               <div className="mb-6 p-4 bg-emerald-50 text-emerald-800 rounded-xl border border-emerald-200 text-sm flex items-center gap-2">
                 <span>✓</span>
                 <span>Thank you! Your message has been received. Our concierge will be in touch shortly.</span>
+              </div>
+            )}
+
+            {submitError && (
+              <div className="mb-6 p-4 bg-red-50 text-red-700 rounded-xl border border-red-200 text-sm flex items-center gap-2">
+                <span>⚠️</span>
+                <span>{submitError}</span>
               </div>
             )}
 
@@ -113,9 +142,10 @@ function Contact() {
 
               <button 
                 type="submit" 
-                className="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-amber-600 text-white font-bold text-xs uppercase tracking-wider shadow-lg hover:shadow-xl transition-all duration-300"
+                disabled={sending}
+                className="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-amber-600 text-white font-bold text-xs uppercase tracking-wider shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-60"
               >
-                Send Message
+                {sending ? "Sending..." : "Send Message"}
               </button>
             </form>
           </div>
