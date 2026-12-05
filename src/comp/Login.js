@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import "../Componentcss/Login.css";
+import GoogleAuthButton from "./GoogleAuthButton";
 
 const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
@@ -111,6 +112,12 @@ export default function Login() {
               {loading ? "Signing in..." : "Login"}
             </button>
           </form>
+
+          <GoogleAuthButton
+            onError={setError}
+            onLoadingChange={setLoading}
+            text="signin_with"
+          />
 
           <div className="login-footer">
             <p>Don't have an account? <Link to="/register" className="login-link">Sign up</Link></p>
