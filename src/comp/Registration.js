@@ -4,7 +4,7 @@ import { useNavigate, Link } from "react-router-dom";
 import "../Componentcss/Registration.css";
 import GoogleAuthButton from "./GoogleAuthButton";
 
-const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
+import { API_BASE_URL as API } from "../config";
 
 function isValidEmail(email) {
   return /\S+@\S+\.\S+/.test(email);

@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { useLocation, Link } from "react-router-dom";
+import { API_BASE_URL } from "../config";
 
 const FloatingInput = ({ id, label, value, isFocused, required = false, type = "text", ...props }) => {
   const isActive = value || isFocused;
@@ -111,8 +112,7 @@ export default function BookingForm() {
     let cancelled = false;
     const timer = setTimeout(async () => {
       try {
-        const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
-        const res = await fetch(`${API_URL}/api/subscribe/check?email=${encodeURIComponent(cleanEmail)}`);
+        const res = await fetch(`${API_BASE_URL}/api/subscribe/check?email=${encodeURIComponent(cleanEmail)}`);
         if (!res.ok) return;
         const data = await res.json();
         if (!cancelled) {
@@ -214,8 +214,7 @@ export default function BookingForm() {
 
     try {
       // 1. Submit to Backend API to decrement real-time stock
-      const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
-      const res = await fetch(`${API_URL}/api/bookings`, {
+      const res = await fetch(`${API_BASE_URL}/api/bookings`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -3,7 +3,7 @@ import Header2 from './Header2';
 import Footer from './footer';
 import '../Componentcss/Contact.css';
 
-const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
+import { API_BASE_URL as API } from "../config";
 
 function Contact() {
   const [formData, setFormData] = useState({

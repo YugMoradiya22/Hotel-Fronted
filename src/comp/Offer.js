@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import '../Componentcss/OffersHero.css';
 import { Link } from 'react-router-dom';
 
-const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
+import { API_BASE_URL as API } from '../config';
 
 function OffersHero() {
   const [subscribed, setSubscribed] = useState(false);

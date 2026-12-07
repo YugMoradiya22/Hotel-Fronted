@@ -1,9 +1,10 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
+import { API_BASE_URL } from "../config";
 
 const placeholderImg = "https://res.cloudinary.com/yctd8zh9/image/upload/v1796665414/royalpark_hotel/assets/room1.jpg";
 
-const API_URL = process.env.REACT_APP_API_URL ? `${process.env.REACT_APP_API_URL}/api/rooms` : "http://localhost:5000/api/rooms"; 
+const API_URL = `${API_BASE_URL}/api/rooms`;
 
 // Default Luxury Rooms if database has not yet been seeded
 const FALLBACK_ROOMS = [
@@ -307,8 +308,7 @@ export default function RoomListing() {
       }
 
       // Fetch Stock
-      const API_BASE = process.env.REACT_APP_API_URL || "http://localhost:5000";
-      const stockRes = await fetch(`${API_BASE}/api/bookings/stock`).catch(() => null);
+      const stockRes = await fetch(`${API_BASE_URL}/api/bookings/stock`).catch(() => null);
       if (stockRes && stockRes.ok) {
         const stockData = await stockRes.json();
         if (stockData.stockMap) setStockMap(stockData.stockMap);

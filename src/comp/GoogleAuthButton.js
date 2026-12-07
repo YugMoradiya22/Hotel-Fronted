@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
+import { API_BASE_URL as API } from "../config";
 
 function loadGsiScript() {
   if (window.google?.accounts?.id) {

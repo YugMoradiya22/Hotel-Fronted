@@ -4,7 +4,7 @@ import { useNavigate, Link } from "react-router-dom";
 import "../Componentcss/Login.css";
 import GoogleAuthButton from "./GoogleAuthButton";
 
-const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
+import { API_BASE_URL as API } from "../config";
 
 export default function Login() {
   const navigate = useNavigate();

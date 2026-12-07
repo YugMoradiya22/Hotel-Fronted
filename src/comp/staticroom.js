@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { ArrowRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../config";
 
 const FEATURED_SUITES = [
   {
@@ -177,8 +178,7 @@ export default function RoomListing() {
 
   const fetchStock = async () => {
     try {
-      const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
-      const res = await fetch(`${API_URL}/api/bookings/stock`).catch(() => null);
+      const res = await fetch(`${API_BASE_URL}/api/bookings/stock`).catch(() => null);
       if (res && res.ok) {
         const data = await res.json();
         if (data.stockMap) {

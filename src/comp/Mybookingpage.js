@@ -3,6 +3,7 @@ import Header2 from './Header2';
 import Footer from './footer';
 import { Link } from 'react-router-dom';
 import { MapPin, Users } from 'lucide-react';
+import { API_BASE_URL } from '../config';
 
 const DEFAULT_SAMPLE_BOOKINGS = [
   {
@@ -83,9 +84,8 @@ export default function Mybooking() {
 
       let dbBookings = [];
       try {
-        const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
         const user = JSON.parse(localStorage.getItem("user") || "null");
-        const res = await fetch(`${API_URL}/api/bookings`).catch(() => null);
+        const res = await fetch(`${API_BASE_URL}/api/bookings`).catch(() => null);
         if (res && res.ok) {
           const data = await res.json();
           if (Array.isArray(data.bookings)) {
@@ -182,8 +182,7 @@ export default function Mybooking() {
 
     if (window.confirm(`Are you sure you wish to cancel reservation #${booking.bookingId}? Free cancellation policy applies and room will be returned to inventory.`)) {
       try {
-        const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
-        await fetch(`${API_URL}/api/bookings/${booking.bookingId}/cancel`, { method: "PUT" }).catch(() => null);
+        await fetch(`${API_BASE_URL}/api/bookings/${booking.bookingId}/cancel`, { method: "PUT" }).catch(() => null);
       } catch {
         // ignore
       }
