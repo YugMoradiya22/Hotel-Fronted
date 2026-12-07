@@ -75,6 +75,7 @@ export default function BookingForm() {
 
   const [currentUser, setCurrentUser] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [vipDiscount, setVipDiscount] = useState({ subscribed: false, discountPercent: 0 });
 
   // Auto pre-fill if logged in and check role
   useEffect(() => {
@@ -99,10 +100,49 @@ export default function BookingForm() {
     }
   }, []);
 
+  // Check if guest email qualifies for Seasonal Privileges VIP discount
+  useEffect(() => {
+    const cleanEmail = form.email.trim().toLowerCase();
+    if (!/\S+@\S+\.\S+/.test(cleanEmail)) {
+      setVipDiscount({ subscribed: false, discountPercent: 0 });
+      return;
+    }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
+        const res = await fetch(`${API_URL}/api/subscribe/check?email=${encodeURIComponent(cleanEmail)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled) {
+          setVipDiscount({
+            subscribed: Boolean(data.subscribed),
+            discountPercent: Number(data.discountPercent || 0)
+          });
+        }
+      } catch {
+        if (!cancelled) setVipDiscount({ subscribed: false, discountPercent: 0 });
+      }
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [form.email]);
+
   const basePrice = (selectedRoom.pricePerNight || 299) * nights;
+  const discountAmount = useMemo(
+    () => (vipDiscount.subscribed && vipDiscount.discountPercent > 0
+      ? Math.round(basePrice * (vipDiscount.discountPercent / 100))
+      : 0),
+    [basePrice, vipDiscount]
+  );
+  const discountedSubtotal = Math.max(0, basePrice - discountAmount);
   const taxRate = 0.12; // 12% luxury hotel tax
-  const taxes = useMemo(() => Math.round(basePrice * taxRate), [basePrice]);
-  const total = useMemo(() => basePrice + taxes, [basePrice, taxes]);
+  const taxes = useMemo(() => Math.round(discountedSubtotal * taxRate), [discountedSubtotal]);
+  const total = useMemo(() => discountedSubtotal + taxes, [discountedSubtotal, taxes]);
 
   const requiredValid =
     form.title &&
@@ -184,6 +224,7 @@ export default function BookingForm() {
           checkIn,
           checkOut,
           guests: `${guests} Guests`,
+          baseAmount: basePrice,
           totalAmount: total,
           guestName: `${form.title} ${form.firstName} ${form.lastName}`,
           guestEmail: form.email,
@@ -198,19 +239,26 @@ export default function BookingForm() {
         throw new Error(data.message || "Failed to confirm reservation");
       }
 
-      // 2. Save to local storage for instant access in My Bookings
-      const existing = JSON.parse(localStorage.getItem("user_bookings") || "[]");
-      existing.unshift({
+      const finalServerTotal = data.booking?.totalAmount ?? total;
+      const confirmedWithServerTotal = {
         ...newBooking,
         _id: data.booking?._id || newBooking.id,
-        bookingId: data.booking?.bookingId || bookingRef
-      });
+        bookingId: data.booking?.bookingId || bookingRef,
+        totalAmount: finalServerTotal,
+        price: `$${Number(finalServerTotal).toLocaleString()}`,
+        discountPercent: data.booking?.discountPercent || vipDiscount.discountPercent,
+        discountAmount: data.booking?.discountAmount || discountAmount
+      };
+
+      // 2. Save to local storage for instant access in My Bookings
+      const existing = JSON.parse(localStorage.getItem("user_bookings") || "[]");
+      existing.unshift(confirmedWithServerTotal);
       localStorage.setItem("user_bookings", JSON.stringify(existing));
 
       // Trigger custom storage event for live stock updates across components
       window.dispatchEvent(new Event("bookingCreated"));
 
-      setConfirmedBooking(newBooking);
+      setConfirmedBooking(confirmedWithServerTotal);
     } catch (err) {
       setError(err.message || "An unexpected error occurred during reservation.");
     } finally {
@@ -595,6 +643,12 @@ export default function BookingForm() {
                     <span>${selectedRoom.pricePerNight || 299} × {nights} night(s)</span>
                     <span>${basePrice.toLocaleString()}</span>
                   </div>
+                  {discountAmount > 0 && (
+                    <div className="flex justify-between text-emerald-700 font-semibold bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-200">
+                      <span>✨ Seasonal Privilege ({vipDiscount.discountPercent}% VIP Off)</span>
+                      <span>-${discountAmount.toLocaleString()}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between">
                     <span>Taxes & Luxury Surcharge (12%)</span>
                     <span>${taxes.toLocaleString()}</span>

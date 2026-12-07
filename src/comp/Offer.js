@@ -6,22 +6,37 @@ const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
 function OffersHero() {
   const [subscribed, setSubscribed] = useState(false);
+  const [discountPercent, setDiscountPercent] = useState(30);
   const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState(null);
 
   const handleSubscribe = async (e) => {
     e.preventDefault();
-    if (!email) return;
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) return;
+    setSubmitting(true);
+    setError(null);
     try {
-      await fetch(`${API}/api/subscribe`, {
+      const res = await fetch(`${API}/api/subscribe`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email })
+        body: JSON.stringify({ email: cleanEmail })
       });
-    } catch {
-      // still confirm subscription UX if offline
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || "Subscription failed");
+      }
+      if (typeof data.discountPercent === "number") {
+        setDiscountPercent(data.discountPercent);
+      }
+      setSubscribed(true);
+      setEmail("");
+    } catch (err) {
+      setError(err.message || "Could not save subscription. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
-    setSubscribed(true);
-    setEmail("");
   };
 
   return (
@@ -46,12 +61,18 @@ function OffersHero() {
           </h2>
           
           <p className="hero-subtext">
-            Experience world-class luxury without compromise. Save up to 30% on signature suites and enjoy complimentary gourmet breakfast and airport chauffeur on select stays.
+            Experience world-class luxury without compromise. Save up to {discountPercent}% on signature suites and enjoy complimentary gourmet breakfast and airport chauffeur on select stays.
           </p>
           
+          {error && (
+            <div className="p-3 bg-red-50 text-red-700 rounded-lg text-xs font-semibold mb-4 border border-red-200">
+              ⚠️ {error}
+            </div>
+          )}
+
           {subscribed ? (
             <div className="p-3 bg-emerald-50 text-emerald-800 rounded-lg text-xs font-semibold mb-4 border border-emerald-200">
-              ✓ Thank you! You will now receive private VIP member discounts.
+              ✓ Thank you! Your {discountPercent}% VIP Seasonal Privilege discount is saved and will auto-apply at checkout when booking with your email.
             </div>
           ) : (
             <form onSubmit={handleSubscribe} className="flex gap-2 mb-4">
@@ -63,8 +84,12 @@ function OffersHero() {
                 required
                 className="text-xs p-2.5 rounded-lg border border-slate-300 flex-1 outline-none text-slate-800"
               />
-              <button type="submit" className="text-xs font-bold uppercase tracking-wider bg-amber-500 hover:bg-amber-600 text-slate-950 px-4 rounded-lg transition-colors">
-                Claim
+              <button
+                type="submit"
+                disabled={submitting}
+                className="text-xs font-bold uppercase tracking-wider bg-amber-500 hover:bg-amber-600 text-slate-950 px-4 rounded-lg transition-colors disabled:opacity-60"
+              >
+                {submitting ? "Saving..." : "Claim"}
               </button>
             </form>
           )}

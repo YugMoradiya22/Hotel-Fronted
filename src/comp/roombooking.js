@@ -80,9 +80,16 @@ const formatCurrency = (v) => `$${Number(v).toLocaleString(undefined, { maximumF
 
 function RoomCard({ room, initialSearch, availableStock, onAttemptRestrictedBooking }) {
   const navigate = useNavigate();
+  const lockedGuests = initialSearch?.guests ? Number(initialSearch.guests) : null;
   const [checkIn, setCheckIn] = useState(initialSearch?.checkIn || "");
   const [checkOut, setCheckOut] = useState(initialSearch?.checkOut || "");
-  const [guests, setGuests] = useState(initialSearch?.guests || 2);
+  const [guests, setGuests] = useState(lockedGuests || Math.min(2, room.capacity || 4));
+
+  useEffect(() => {
+    if (lockedGuests) {
+      setGuests(lockedGuests);
+    }
+  }, [lockedGuests]);
 
   const imageSrc = (room.images && room.images.length > 0) ? room.images[0] : placeholderImg;
   const title = room.title;
@@ -239,12 +246,22 @@ function RoomCard({ room, initialSearch, availableStock, onAttemptRestrictedBook
           <div className="relative">
             <IconUsers />
             <select 
-              className="w-full text-xs pl-8 pr-3 py-2 border border-slate-300 rounded-md bg-white text-slate-800"
+              className={`w-full text-xs pl-8 pr-3 py-2 border border-slate-300 rounded-md ${
+                lockedGuests
+                  ? "bg-slate-100 text-slate-600 cursor-not-allowed opacity-90"
+                  : "bg-white text-slate-800"
+              }`}
               value={guests} 
-              onChange={(e) => setGuests(Number(e.target.value))}
+              disabled={Boolean(lockedGuests)}
+              title={lockedGuests ? "Guest count is locked from your home page search" : "Select number of guests"}
+              onChange={(e) => {
+                if (!lockedGuests) setGuests(Number(e.target.value));
+              }}
             >
-              {[...Array(maxCapacity).keys()].map(n => (
-                <option key={n + 1} value={n + 1}>{n + 1} Guests</option>
+              {[...Array(Math.max(maxCapacity, guests)).keys()].map(n => (
+                <option key={n + 1} value={n + 1}>
+                  {n + 1} {n + 1 === 1 ? "Guest" : "Guests"}{lockedGuests ? " (Fixed)" : ""}
+                </option>
               ))}
             </select>
           </div>
@@ -269,6 +286,7 @@ function RoomCard({ room, initialSearch, availableStock, onAttemptRestrictedBook
 export default function RoomListing() {
   const location = useLocation();
   const searchState = location.state || {};
+  const requiredGuests = searchState?.guests ? Number(searchState.guests) : null;
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState("All");
@@ -328,9 +346,15 @@ export default function RoomListing() {
   }, []);
 
   const filteredRooms = useMemo(() => {
-    if (activeFilter === "All") return rooms;
-    return rooms.filter(r => r.roomType?.toLowerCase() === activeFilter.toLowerCase());
-  }, [rooms, activeFilter]);
+    return rooms.filter(r => {
+      const matchesCategory =
+        activeFilter === "All" ||
+        r.roomType?.toLowerCase() === activeFilter.toLowerCase();
+      const matchesGuests =
+        !requiredGuests || Number(r.capacity || 1) >= requiredGuests;
+      return matchesCategory && matchesGuests;
+    });
+  }, [rooms, activeFilter, requiredGuests]);
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-slate-800 pb-20">
@@ -399,6 +423,17 @@ export default function RoomListing() {
               </button>
             ))}
           </div>
+
+          {requiredGuests && (
+            <div className="mt-5 inline-flex items-center gap-3 px-4 py-2 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-semibold">
+              <span>
+                Showing suites for <strong className="text-white">{requiredGuests} {requiredGuests === 1 ? "Guest" : "Guests"}</strong>
+              </span>
+              <Link to="/" className="underline text-amber-400 hover:text-white font-bold">
+                Change Search
+              </Link>
+            </div>
+          )}
         </div>
       </div>
 
@@ -412,7 +447,34 @@ export default function RoomListing() {
         )}
 
         {/* Room Grid */}
-        {!loading && (
+        {!loading && filteredRooms.length === 0 && (
+          <div className="bg-white rounded-2xl shadow-md border border-slate-100 p-10 text-center max-w-lg mx-auto">
+            <h3 className="text-xl font-serif font-bold text-slate-900 mb-2">No Suites Match Your Guest Requirement</h3>
+            <p className="text-sm text-slate-500 mb-6">
+              {requiredGuests
+                ? `We could not find an available ${activeFilter === "All" ? "suite" : activeFilter} accommodating ${requiredGuests} guests.`
+                : "No accommodations found in this category."}
+            </p>
+            <div className="flex justify-center gap-3">
+              {activeFilter !== "All" && (
+                <button
+                  onClick={() => setActiveFilter("All")}
+                  className="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold uppercase tracking-wider"
+                >
+                  View All Categories
+                </button>
+              )}
+              <Link
+                to="/"
+                className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold uppercase tracking-wider"
+              >
+                Update Guest Count
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {!loading && filteredRooms.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {filteredRooms.map((room) => (
               <RoomCard 

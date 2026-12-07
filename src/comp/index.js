@@ -39,7 +39,10 @@ function Herosection() {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setBookingData(prev => ({ ...prev, [name]: value }));
+    setBookingData(prev => ({
+      ...prev,
+      [name]: name === "guests" ? Number(value) : value
+    }));
   };
 
   const handleSearch = (e) => {

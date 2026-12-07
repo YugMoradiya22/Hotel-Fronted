@@ -39,8 +39,33 @@ const DEFAULT_SAMPLE_BOOKINGS = [
   }
 ];
 
+function getBookingCategory(booking) {
+  if (booking.status === "Cancelled") return "cancelled";
+  if (
+    booking.status === "Completed" ||
+    booking.status === "Checked-out" ||
+    booking.type === "history"
+  ) {
+    return "history";
+  }
+
+  const refDateStr = booking.checkOut || booking.checkIn;
+  if (refDateStr) {
+    const refDate = new Date(refDateStr);
+    if (!Number.isNaN(refDate.getTime())) {
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+      if (refDate < todayStart) {
+        return "history";
+      }
+    }
+  }
+
+  return "upcoming";
+}
+
 export default function Mybooking() {
-  const [activeTab, setActiveTab] = useState('upcoming');
+  const [activeTab, setActiveTab] = useState('all');
   const [bookings, setBookings] = useState([]);
 
   useEffect(() => {
@@ -67,21 +92,26 @@ export default function Mybooking() {
             const filtered = user?.email
               ? data.bookings.filter(b => b.guestEmail?.toLowerCase() === user.email.toLowerCase())
               : [];
-            dbBookings = filtered.map(b => ({
-              id: b._id,
-              bookingId: b.bookingId || b._id,
-              hotelName: "RoyalPark Hotel & Resort",
-              roomTitle: b.roomTitle,
-              location: "Marine Bay, Mumbai",
-              image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=600&auto=format&fit=crop",
-              checkIn: b.checkIn ? new Date(b.checkIn).toISOString().split("T")[0] : "",
-              checkOut: b.checkOut ? new Date(b.checkOut).toISOString().split("T")[0] : "",
-              guests: b.guests || "2 Guests, 1 Room",
-              price: b.totalAmount ? `$${Number(b.totalAmount).toLocaleString()}` : (b.price || "$499"),
-              status: b.bookingStatus || "Confirmed",
-              type: b.bookingStatus === "Cancelled" ? "cancelled" : "upcoming",
-              guestName: `${b.firstName || "Guest"} ${b.lastName || ""}`.trim()
-            }));
+            dbBookings = filtered.map(b => {
+              const checkIn = b.checkIn ? new Date(b.checkIn).toISOString().split("T")[0] : "";
+              const checkOut = b.checkOut ? new Date(b.checkOut).toISOString().split("T")[0] : "";
+              const status = b.bookingStatus || "Confirmed";
+              const item = {
+                id: b._id,
+                bookingId: b.bookingId || b._id,
+                hotelName: "RoyalPark Hotel & Resort",
+                roomTitle: b.roomTitle,
+                location: "Marine Bay, Mumbai",
+                image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=600&auto=format&fit=crop",
+                checkIn,
+                checkOut,
+                guests: b.guests || "2 Guests, 1 Room",
+                price: b.totalAmount ? `$${Number(b.totalAmount).toLocaleString()}` : (b.price || "$499"),
+                status,
+                guestName: `${b.firstName || "Guest"} ${b.lastName || ""}`.trim()
+              };
+              return { ...item, type: getBookingCategory(item) };
+            });
           }
         }
       } catch {
@@ -89,9 +119,15 @@ export default function Mybooking() {
       }
 
       const dbIds = new Set(dbBookings.map(b => b.bookingId));
-      const uniqueLocal = localParsed.filter(b => !dbIds.has(b.bookingId));
+      const uniqueLocal = localParsed
+        .filter(b => !dbIds.has(b.bookingId))
+        .map(b => ({ ...b, type: getBookingCategory(b) }));
+      const normalizedSamples = DEFAULT_SAMPLE_BOOKINGS.map(b => ({
+        ...b,
+        type: getBookingCategory(b)
+      }));
       const combined = [...dbBookings, ...uniqueLocal];
-      setBookings(combined.length > 0 ? [...combined, ...DEFAULT_SAMPLE_BOOKINGS] : DEFAULT_SAMPLE_BOOKINGS);
+      setBookings(combined.length > 0 ? [...combined, ...normalizedSamples] : normalizedSamples);
     }
 
     loadBookings();
@@ -170,12 +206,16 @@ export default function Mybooking() {
     }
   };
 
+  const counts = {
+    all: bookings.length,
+    upcoming: bookings.filter(b => getBookingCategory(b) === 'upcoming').length,
+    history: bookings.filter(b => getBookingCategory(b) === 'history').length,
+    cancelled: bookings.filter(b => getBookingCategory(b) === 'cancelled').length
+  };
+
   const filteredBookings = bookings.filter(b => {
     if (activeTab === 'all') return true;
-    if (activeTab === 'upcoming') return b.type === 'upcoming' && b.status !== 'Cancelled';
-    if (activeTab === 'history') return b.type === 'history' || b.status === 'Completed';
-    if (activeTab === 'cancelled') return b.status === 'Cancelled';
-    return true;
+    return getBookingCategory(b) === activeTab;
   });
 
   return (
@@ -197,12 +237,12 @@ export default function Mybooking() {
           </p>
 
           {/* Filter Tabs */}
-          <div className="mt-8 flex justify-center gap-2">
+          <div className="mt-8 flex flex-wrap justify-center gap-2">
             {[
-              { id: 'upcoming', label: 'Upcoming Stays' },
-              { id: 'history', label: 'Past Stays' },
-              { id: 'cancelled', label: 'Cancelled' },
-              { id: 'all', label: 'All Bookings' }
+              { id: 'all', label: `All Bookings (${counts.all})` },
+              { id: 'upcoming', label: `Upcoming Stays (${counts.upcoming})` },
+              { id: 'history', label: `Past Stays (${counts.history})` },
+              { id: 'cancelled', label: `Cancelled (${counts.cancelled})` }
             ].map((tab) => (
               <button
                 key={tab.id}
