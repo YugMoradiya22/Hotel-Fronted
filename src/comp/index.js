@@ -85,6 +85,7 @@ function Herosection() {
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center gap-5 xl:gap-8">
               {[
+                { name: "Home", path: "/" },
                 { name: "Suites", path: "/rooms" },
                 { name: "Dining", path: "/services" },
                 { name: "About", path: "/aboutpage" },
@@ -94,7 +95,9 @@ function Herosection() {
                 <Link
                   key={item.name}
                   to={item.path}
-                  className="text-xs uppercase tracking-widest font-semibold text-slate-200 hover:text-amber-400 transition-colors py-1 shrink-0 whitespace-nowrap"
+                  className={`text-xs uppercase tracking-widest font-semibold transition-colors py-1 shrink-0 whitespace-nowrap ${
+                    item.path === "/" ? "text-amber-400" : "text-slate-200 hover:text-amber-400"
+                  }`}
                 >
                   {item.name}
                 </Link>
@@ -197,6 +200,7 @@ function Herosection() {
         {isMobileMenuOpen && (
           <div className="lg:hidden bg-slate-950/95 border-b border-white/10 px-6 py-6 space-y-3 backdrop-blur-xl">
             {[
+              { name: "Home", path: "/" },
               { name: "Accommodations", path: "/rooms" },
               { name: "Services", path: "/services" },
               { name: "About Heritage", path: "/aboutpage" },

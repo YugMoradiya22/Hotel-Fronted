@@ -30,6 +30,7 @@ function Header2() {
   };
 
   const navLinks = [
+    { name: "Home", path: "/" },
     { name: "Suites", path: "/rooms" },
     { name: "Dining", path: "/services" },
     { name: "About", path: "/aboutpage" },

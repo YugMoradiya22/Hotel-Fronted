@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 const FEATURED_SUITES = [
   {
     id: 1,
-    image: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1200&auto=format&fit=crop",
+    image: "https://res.cloudinary.com/yctd8zh9/image/upload/v1796665422/royalpark_hotel/suites/royal_presidential_suite.jpg",
     title: "Royal Presidential Penthouse",
     category: "Presidential",
     size: "1,850 sq ft",
@@ -18,7 +18,7 @@ const FEATURED_SUITES = [
   },
   {
     id: 2,
-    image: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?q=80&w=1200&auto=format&fit=crop",
+    image: "https://res.cloudinary.com/yctd8zh9/image/upload/v1796665423/royalpark_hotel/suites/deluxe_oceanfront_haven.jpg",
     title: "Deluxe Oceanfront Haven",
     category: "Oceanfront",
     size: "1,150 sq ft",
@@ -31,7 +31,7 @@ const FEATURED_SUITES = [
   },
   {
     id: 3,
-    image: "https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=1200&auto=format&fit=crop",
+    image: "https://res.cloudinary.com/yctd8zh9/image/upload/v1796665423/royalpark_hotel/suites/executive_business_suite.jpg",
     title: "Grand Garden Pavilion Villa",
     category: "Villa",
     size: "1,450 sq ft",

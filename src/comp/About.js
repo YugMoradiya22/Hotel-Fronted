@@ -1,8 +1,9 @@
 import React from 'react';
-import Hero from '../images/traveling.jpg';
-import SecondaryImg from '../images/traveling2.jpg';
 import { Link } from 'react-router-dom';
 import { Sparkles, Shield, Compass, ArrowRight } from 'lucide-react';
+
+const Hero = "https://res.cloudinary.com/yctd8zh9/image/upload/v1796665409/royalpark_hotel/assets/traveling.jpg";
+const SecondaryImg = "https://res.cloudinary.com/yctd8zh9/image/upload/v1796665411/royalpark_hotel/assets/traveling2.jpg";
 // hi ii
 function AboutUs() {
   return (

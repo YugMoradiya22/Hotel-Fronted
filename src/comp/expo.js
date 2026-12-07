@@ -1,8 +1,9 @@
 import React from "react";
-import hotelVideo from "../images/Luxury_hotel.mp4";
 import Header2 from "./Header2";
 import Footer from "./footer";
 import { Link } from "react-router-dom";
+
+const hotelVideo = "https://res.cloudinary.com/yctd8zh9/video/upload/v1796665420/royalpark_hotel/assets/luxury_hotel_video.mp4";
 
 export default function EXPO() {
   return (

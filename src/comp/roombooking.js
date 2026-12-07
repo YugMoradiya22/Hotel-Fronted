@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useEffect } from "react";
 import { useLocation, useNavigate, Link } from "react-router-dom";
-import placeholderImg from "../images/room1.jpg"; 
+
+const placeholderImg = "https://res.cloudinary.com/yctd8zh9/image/upload/v1796665414/royalpark_hotel/assets/room1.jpg";
 
 const API_URL = process.env.REACT_APP_API_URL ? `${process.env.REACT_APP_API_URL}/api/rooms` : "http://localhost:5000/api/rooms"; 
 
@@ -14,7 +15,7 @@ const FALLBACK_ROOMS = [
     capacity: 4,
     description: "Panoramic penthouse views of the ocean, private plunge pool, 24/7 personal butler service, and marble master bath.",
     amenities: ["Ocean View", "Private Pool", "Butler Service", "Free Wi-Fi", "Champagne Bar"],
-    images: ["https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1200&auto=format&fit=crop"]
+    images: ["https://res.cloudinary.com/yctd8zh9/image/upload/v1796665422/royalpark_hotel/suites/royal_presidential_suite.jpg"]
   },
   {
     _id: "room_fallback_2",
@@ -24,7 +25,7 @@ const FALLBACK_ROOMS = [
     capacity: 2,
     description: "Wake up to gentle ocean waves. Features a furnished private terrace, king plush mattress, and sunset views.",
     amenities: ["Oceanfront", "Terrace", "Espresso Bar", "King Bed", "Smart TV"],
-    images: ["https://images.unsplash.com/photo-1611892440504-42a792e24d32?q=80&w=1200&auto=format&fit=crop"]
+    images: ["https://res.cloudinary.com/yctd8zh9/image/upload/v1796665423/royalpark_hotel/suites/deluxe_oceanfront_haven.jpg"]
   },
   {
     _id: "room_fallback_3",
@@ -34,7 +35,7 @@ const FALLBACK_ROOMS = [
     capacity: 2,
     description: "Tailored for discerning professionals. Ergonomic workspace, ultra-high-speed fiber Wi-Fi, and lounge club access.",
     amenities: ["Work Desk", "Lounge Access", "High-speed Wi-Fi", "Breakfast Included"],
-    images: ["https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=1200&auto=format&fit=crop"]
+    images: ["https://res.cloudinary.com/yctd8zh9/image/upload/v1796665423/royalpark_hotel/suites/executive_business_suite.jpg"]
   },
   {
     _id: "room_fallback_4",
@@ -44,7 +45,7 @@ const FALLBACK_ROOMS = [
     capacity: 5,
     description: "A private retreat nestled in lush tropical flora with two interconnected master suites and private patio dining.",
     amenities: ["Private Garden", "2 Bedrooms", "Kitchenette", "Child Friendly", "Pool Access"],
-    images: ["https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=1200&auto=format&fit=crop"]
+    images: ["https://res.cloudinary.com/yctd8zh9/image/upload/v1796665424/royalpark_hotel/suites/grand_family_garden_villa.jpg"]
   },
   {
     _id: "room_fallback_5",
@@ -54,7 +55,7 @@ const FALLBACK_ROOMS = [
     capacity: 4,
     description: "Top-floor luxury with 360-degree skylines, whirlpool Jacuzzi, dedicated sommelier cellar, and private terrace.",
     amenities: ["Jacuzzi", "Skyline View", "Private Bar", "Balcony", "Spa Bath"],
-    images: ["https://images.unsplash.com/photo-1578683010236-d716f9a3f461?q=80&w=1200&auto=format&fit=crop"]
+    images: ["https://res.cloudinary.com/yctd8zh9/image/upload/v1796665425/royalpark_hotel/suites/signature_penthouse_sanctuary.jpg"]
   },
   {
     _id: "room_fallback_6",
@@ -64,7 +65,7 @@ const FALLBACK_ROOMS = [
     capacity: 2,
     description: "Impeccably designed single king room offering serene ambiance, luxury Egyptian cotton linens, and rain shower.",
     amenities: ["King Bed", "Rain Shower", "Free Wi-Fi", "Coffee Station"],
-    images: ["https://images.unsplash.com/photo-1591088398332-8a7791972843?q=80&w=1200&auto=format&fit=crop"]
+    images: ["https://res.cloudinary.com/yctd8zh9/image/upload/v1796665426/royalpark_hotel/suites/classic_elegance_king.jpg"]
   }
 ];
 
