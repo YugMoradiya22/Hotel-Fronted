@@ -8,12 +8,15 @@ const isSameOriginAsBackend =
   typeof window !== "undefined" &&
   window.location.origin === LIVE_BACKEND_URL;
 
-const envApiUrl = (process.env.REACT_APP_API_URL || "").trim().replace(/\/+$/, "");
+const configuredApiUrl = (process.env.REACT_APP_API_URL || "").trim().replace(/\/+$/, "");
 
 export const API_BASE_URL =
-  envApiUrl ||
+  configuredApiUrl ||
   (isSameOriginAsBackend
     ? ""
     : isLocalhost && window.location.port === "5000"
     ? ""
     : LIVE_BACKEND_URL);
+
+// Disabled when connected to the live Render backend or local server
+export const DEMO_MODE = false;
